@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Používatelia</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="topbar"></div>
+
+    <h1>Správa používateľov</h1>
+
+    <h2>Registrovať používateľa</h2>
+    <form id="registraciaForm">
+        <input id="meno" name="meno" type="text" placeholder="Meno" required>
+        <input id="email" name="email" type="email" placeholder="E-mail" required>
+        <input id="heslo" name="heslo" type="password" placeholder="Heslo" minlength="6" required>
+        <button type="submit">Registrovať</button>
+    </form>
+    <p id="sprava" role="status" aria-live="polite"></p>
+
+    <h2>Zoznam zaregistrovaných používateľov</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Meno</th>
+                <th>E-mail</th>
+                <th>Akcia</th>
+            </tr>
+        </thead>
+        <tbody id="zoznamPouzivatelov"></tbody>
+    </table>
+
+    <script src="app.js"></script>
+    <script src="pouzivatelia.js"></script>
+</body>
+</html>

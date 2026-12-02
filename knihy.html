@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knižnica</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="topbar"></div>
+
+    <h1>Moja knižnica</h1>
+
+    <form id="formular">
+        <input name="nazov" placeholder="Názov" maxlength="150" required>
+        <input name="autor" placeholder="Autor" maxlength="120" required>
+        <input name="rok" type="number" placeholder="Rok" min="1" step="1" required>
+        <input name="cena" type="number" placeholder="Cena" min="0" step="0.01" required>
+        <input name="kategoria" placeholder="Kategória" maxlength="50">
+        <button type="submit">Pridať knihu</button>
+    </form>
+
+    <p id="sprava" role="status" aria-live="polite"></p>
+
+    <div id="filterPanel" style="margin: 15px 0;">
+        <input id="hladatInput" type="text" placeholder="Hľadať názov alebo autora..." aria-label="Hľadať názov alebo autora">
+        <select id="zoraditSelect" aria-label="Zoradiť podľa">
+            <option value="cena" selected>Zoradiť podľa: Cena</option>
+            <option value="id">ID</option>
+            <option value="nazov">Názov</option>
+            <option value="autor">Autor</option>
+            <option value="rok">Rok vydania</option>
+        </select>
+        <select id="smerSelect" aria-label="Smer zoradenia">
+            <option value="ASC">Vzostupne (ASC)</option>
+            <option value="DESC">Zostupne (DESC)</option>
+        </select>
+        <button id="resetFilterBtn" type="button">Zrušiť filter</button>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Názov</th>
+                <th>Autor</th>
+                <th>Rok</th>
+                <th>Cena</th>
+                <th>Kategória</th>
+                <th>Počet kusov</th>
+                <th>Akcie</th>
+            </tr>
+        </thead>
+        <tbody id="tabulka"></tbody>
+    </table>
+
+    <dialog id="editor">
+        <form id="edit-form">
+            <h2>Upraviť knihu</h2>
+            <input name="nazov" placeholder="Názov" maxlength="150" required>
+            <input name="autor" placeholder="Autor" maxlength="120" required>
+            <input name="rok" type="number" placeholder="Rok" min="1" step="1" required>
+            <input name="cena" type="number" placeholder="Cena" min="0" step="0.01" required>
+            <input name="kategoria" placeholder="Kategória" maxlength="50">
+            <button type="submit">Uložiť zmeny</button>
+            <button id="zrusit-edit" type="button">Zrušiť</button>
+        </form>
+    </dialog>
+
+    <script src="app.js"></script>
+    <script src="knihy.js"></script>
+</body>
+</html>

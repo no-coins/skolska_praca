@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Databázové výstupy</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+    <script src="vystupy.js" defer></script>
+</head>
+<body>
+    <div id="topbar"></div>
+    <main>
+        <h1>Manažérske a zápočtové výstupy (SQL)</h1>
+        <div id="vystupyTlacidla">
+            <button type="button" data-typ="lacne-dostupne">1. Dostupné lacné knihy (AND)</button>
+            <button type="button" data-typ="tolkien-herbert">2. Tolkien / Herbert po 1950 (OR + AND)</button>
+            <button type="button" data-typ="scifi-fantasy-obdobie">3. Sci-Fi a Fantasy 1935–1985</button>
+            <button type="button" data-typ="rizikove-vypozicky">4. Rizikové výpožičky (NULL / dátum)</button>
+            <button type="button" data-typ="moje-vypozicky">5. Moje výpožičky (Cookie + JOIN)</button>
+        </div>
+        <p id="vystupInfo" role="status" aria-live="polite">Vyberte niektorú zo zostáv vyššie.</p>
+        <table id="vystupTabulka">
+            <thead id="vystupHead"></thead>
+            <tbody id="vystupBody"></tbody>
+        </table>
+    </main>
+</body>
+</html>

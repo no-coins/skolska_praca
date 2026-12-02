@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prihlásenie</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="topbar"></div>
+
+    <h1>Prihlásenie používateľa</h1>
+
+    <form id="prihlasenieForm">
+        <input id="email" name="email" type="email" placeholder="E-mail" required>
+        <input id="heslo" name="heslo" type="password" placeholder="Heslo" required>
+        <button type="submit">Prihlásiť sa</button>
+    </form>
+    <div id="vysledok" role="status" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+    <script src="prihlasenie.js"></script>
+</body>
+</html>
