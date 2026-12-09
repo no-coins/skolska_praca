@@ -1,33 +1,89 @@
+require('dotenv').config();
+
 const express = require('express');
 const mysql = require('mysql2');
 const bcrypt = require('bcryptjs');
 const path = require('path');
 const crypto = require('crypto');
+const cors = require('cors');
+
+const nodeEnv = process.env.NODE_ENV || 'development';
+const isProduction = nodeEnv === 'production';
+const port = process.env.PORT === undefined ? 3000 : Number(process.env.PORT);
+
+function nacitajPort(hodnota, predvolena, nazov) {
+    const portCislo = hodnota === undefined ? predvolena : Number(hodnota);
+    if (!Number.isInteger(portCislo) || portCislo < 1 || portCislo > 65535) {
+        throw new Error(nazov + ' musí byť celé číslo od 1 do 65535');
+    }
+    return portCislo;
+}
+
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error('PORT musí byť celé číslo od 1 do 65535');
+}
+
+const mysqlPort = nacitajPort(process.env.MYSQL_PORT, 3306, 'MYSQL_PORT');
+const corsOriginValue = process.env.CORS_ORIGIN || 'http://localhost:' + port;
+let corsOrigin;
+try {
+    const parsedOrigin = new URL(corsOriginValue);
+    if (
+        !['http:', 'https:'].includes(parsedOrigin.protocol) ||
+        parsedOrigin.username ||
+        parsedOrigin.password ||
+        parsedOrigin.pathname !== '/' ||
+        parsedOrigin.search ||
+        parsedOrigin.hash
+    ) {
+        throw new Error();
+    }
+    corsOrigin = parsedOrigin.origin;
+} catch (chyba) {
+    throw new Error('CORS_ORIGIN musí byť platný origin (napr. https://example.com)');
+}
+
+if (isProduction && !process.env.COOKIE_SECRET) {
+    throw new Error('V produkcii musí byť nastavená premenná COOKIE_SECRET');
+}
 
 const app = express();
+app.use(cors({origin: corsOrigin, credentials: true}));
 app.use(express.json());
 const cookieParser = require('cookie-parser');
 const cookieSecret = process.env.COOKIE_SECRET || crypto.randomBytes(32).toString('hex');
 app.use(cookieParser(cookieSecret));
-app.use(express.static(__dirname));
 
 const db = mysql.createPool({
-    host: 'localhost',
-    user: 'root',
-    password: '',
-    database: 'kniznica_db',
+    host: process.env.MYSQL_HOST || 'localhost',
+    port: mysqlPort,
+    user: process.env.MYSQL_USER || 'root',
+    password: process.env.MYSQL_PASSWORD || '',
+    database: process.env.MYSQL_DATABASE || 'kniznica_db',
     waitForConnections: true,
     connectionLimit: 10
 });
 
+app.get('/health', function (req, res) {
+    db.query('SELECT 1', function (chyba) {
+        if (chyba) {
+            console.error('Health check databázy zlyhal:', chyba);
+            return res.status(503).json({status: 'error', database: 'unavailable'});
+        }
+        res.status(200).json({status: 'ok', database: 'connected'});
+    });
+});
+
 db.getConnection(function (chyba, connection) {
     if (chyba) {
-        console.log('Chyba databázy:', chyba);
+        console.error('Chyba databázy:', chyba);
     } else {
         console.log('Databáza je pripojená');
         connection.release();
     }
 });
+
+app.use(express.static(__dirname));
 
 function spracujKnihu(body) {
     if (!body || typeof body !== 'object') return null;
@@ -303,7 +359,7 @@ app.post('/api/prihlasenie', function (req, res) {
             res.cookie('user_id', String(pouzivatel.id), {
                 httpOnly: true,
                 sameSite: 'lax',
-                secure: process.env.NODE_ENV === 'production',
+                secure: isProduction,
                 maxAge: 3600000,
                 path: '/',
                 signed: true
@@ -323,8 +379,9 @@ app.post('/api/prihlasenie', function (req, res) {
 });
 
 app.get('/api/me', function (req, res) {
+    const rawUserId = req.cookies.user_id;
     const userId = spracujId(req.signedCookies.user_id);
-    if (userId === null) {
+    if (userId === null || rawUserId !== undefined) {
         return res.status(401).json({prihlaseny: false});
     }
 
@@ -342,7 +399,7 @@ app.post('/api/odhlasenie', function (req, res) {
     res.clearCookie('user_id', {
         httpOnly: true,
         sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
+        secure: isProduction,
         path: '/'
     });
     res.json({sprava: 'Odhlásenie úspešné'});
@@ -415,7 +472,7 @@ app.patch('/api/vypozicky/:id/vratit', async function (req, res) {
             }
 
             await connection.execute(
-                'UPDATE vypozicky SET vratena = 1 WHERE id = ? AND pouzivatel_id = ?',
+                'UPDATE vypozicky SET vratena = TRUE WHERE id = ? AND pouzivatel_id = ?',
                 [vypozickaId, pouzivatelId]
             );
             const [zmenaSkladu] = await connection.execute(
@@ -516,6 +573,18 @@ app.use(function (req, res) {
     res.status(404).sendFile(path.join(__dirname, '404.html'));
 });
 
-app.listen(3000, function () {
-    console.log('Server: http://localhost:3000');
+app.use(function (chyba, req, res, next) {
+    console.error('Chyba požiadavky:', chyba);
+    if (res.headersSent) return next(chyba);
+
+    const status = Number.isInteger(chyba.status) && chyba.status >= 400 && chyba.status < 600
+        ? chyba.status
+        : 500;
+    res.status(status).json({
+        sprava: isProduction ? 'Interná chyba servera' : chyba.message
+    });
+});
+
+app.listen(port, function () {
+    console.log('Server: http://localhost:' + port);
 });
